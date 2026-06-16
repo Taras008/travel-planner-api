@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "Travel Planner API",
+    "description": "Postman collection covering Travel Planner CRUD endpoints and common business-rule scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{basicAuthUsername}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{basicAuthPassword}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "basicAuthUsername",
+      "value": "admin"
+    },
+    {
+      "key": "basicAuthPassword",
+      "value": "secret"
+    },
+    {
+      "key": "projectId",
+      "value": "1"
+    },
+    {
+      "key": "placeId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "External Places",
+      "item": [
+        {
+          "name": "Search External Places",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/external-places/search?q=monet&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "external-places",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "monet"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project With Places",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('projectId', json.id);",
+                  "if (json.places && json.places.length > 0) {",
+                  "  pm.collectionVariables.set('placeId', json.places[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chicago museum trip\",\n  \"description\": \"First test project\",\n  \"start_date\": \"2026-07-01\",\n  \"places\": [\n    {\n      \"external_id\": \"129884\",\n      \"notes\": \"Must see\"\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "List Completed Projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects?completed=true&offset=0&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "completed",
+                  "value": "true"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Project",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Chicago museum trip\",\n  \"description\": \"Updated project description\",\n  \"start_date\": \"2026-08-15\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Delete Project",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/projects/{{projectId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Places",
+      "item": [
+        {
+          "name": "Add Place To Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('placeId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_id\": \"14572\",\n  \"notes\": \"Check gallery location\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/places"
+          }
+        },
+        {
+          "name": "List Project Places",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/projects/{{projectId}}/places"
+          }
+        },
+        {
+          "name": "Get Project Place",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/projects/{{projectId}}/places/{{placeId}}"
+          }
+        },
+        {
+          "name": "Update Place Notes",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated note after planning\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/places/{{placeId}}"
+          }
+        },
+        {
+          "name": "Mark Place Visited",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visited\": true\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/places/{{placeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation And Business Rules",
+      "item": [
+        {
+          "name": "Reject Duplicate Place In Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_id\": \"129884\",\n  \"notes\": \"Duplicate place\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/places"
+          }
+        },
+        {
+          "name": "Reject Unknown External Place",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_id\": \"999999999999\",\n  \"notes\": \"This should fail if the Art Institute API does not contain it\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/places"
+          }
+        },
+        {
+          "name": "Reject Project With More Than 10 Places",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Too many places\",\n  \"places\": [\n    { \"external_id\": \"1\" },\n    { \"external_id\": \"2\" },\n    { \"external_id\": \"3\" },\n    { \"external_id\": \"4\" },\n    { \"external_id\": \"5\" },\n    { \"external_id\": \"6\" },\n    { \"external_id\": \"7\" },\n    { \"external_id\": \"8\" },\n    { \"external_id\": \"9\" },\n    { \"external_id\": \"10\" },\n    { \"external_id\": \"11\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "Reject Project Without Places",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Empty trip\",\n  \"places\": []\n}"
+            },
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "Reject Delete Project With Visited Place",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/projects/{{projectId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
