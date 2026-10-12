@@ -3,9 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
-from app.art_api import search_artworks_sync, validate_place_exists
+from app.art_api import search_artworks_sync
 from app.auth import require_basic_auth
 from app.database import Base, engine, get_db
 from app.models import ProjectPlace, TravelProject
@@ -19,8 +19,13 @@ from app.schemas import (
     ProjectRead,
     ProjectUpdate,
 )
-
-MAX_PLACES_PER_PROJECT = 10
+from app.services import (
+    MAX_PLACES_PER_PROJECT,
+    build_project_place,
+    ensure_project_completion,
+    get_place_or_404,
+    get_project_or_404,
+)
 
 
 @asynccontextmanager
@@ -30,39 +35,6 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Travel Planner API", version="0.1.0", lifespan=lifespan)
-
-
-def get_project_or_404(db: Session, project_id: int) -> TravelProject:
-    project = db.scalar(
-        select(TravelProject)
-        .where(TravelProject.id == project_id)
-        .options(selectinload(TravelProject.places))
-    )
-    if project is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-    return project
-
-
-def get_place_or_404(db: Session, project_id: int, place_id: int) -> ProjectPlace:
-    place = db.scalar(
-        select(ProjectPlace).where(
-            ProjectPlace.project_id == project_id,
-            ProjectPlace.id == place_id,
-        )
-    )
-    if place is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Place not found")
-    return place
-
-
-def ensure_project_completion(project: TravelProject) -> None:
-    project.is_completed = bool(project.places) and all(place.visited for place in project.places)
-
-
-def build_project_place(project_id: int, external_id: str, notes: str | None) -> ProjectPlace:
-    artwork = validate_place_exists(external_id)
-    title = artwork.get("title") or f"Artwork {external_id}"
-    return ProjectPlace(project_id=project_id, external_id=external_id, title=title, notes=notes)
 
 
 @app.get("/external-places/search", response_model=list[ExternalPlaceRead])

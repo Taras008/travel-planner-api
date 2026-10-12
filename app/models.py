@@ -48,3 +48,14 @@ class ProjectPlace(Base):
     )
 
     project: Mapped[TravelProject] = relationship(back_populates="places")
+
+
+class ProjectMarket(Base):
+    __tablename__ = "project_market"
+    __table_args__ = (
+        UniqueConstraint("project_id", "external_id", name="uq_project_market_external"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("travel_projects.id"), nullable=False)
+    external_id: Mapped[str] = mapped_column(String(80), nullable=False)

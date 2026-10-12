@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app import main
+from app import main, services
 from app.database import Base, get_db
 
 AUTH = ("admin", "secret")
@@ -49,7 +49,7 @@ def client(tmp_path, monkeypatch):
         ][:limit]
 
     main.app.dependency_overrides[get_db] = override_get_db
-    monkeypatch.setattr(main, "validate_place_exists", fake_validate_place_exists)
+    monkeypatch.setattr(services, "validate_place_exists", fake_validate_place_exists)
     monkeypatch.setattr(main, "search_artworks_sync", fake_search_artworks)
 
     with TestClient(main.app) as test_client:
